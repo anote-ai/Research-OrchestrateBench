@@ -1,4 +1,4 @@
-%% OrchestraBench --- DAI 2026 submission (full-content draft).
+%% OrchestraBench: DAI 2026 submission (full-content draft).
 %% Template: ACM acmart (DAI 2026 proceedings go through ACM ICPS).
 %% `nonacm` keeps this a clean draft (no ACM conference/copyright block);
 %% remove `nonacm` and add the DAI \acmConference{} metadata for camera-ready.
@@ -29,44 +29,25 @@ Modes, Recovery, and Decomposition Quality}
 
 \begin{abstract}
 Multi-agent orchestration frameworks (AutoGen, LangGraph, CrewAI, Anthropic
-Agents SDK) are moving from demos to production, yet they can only be compared
-on \emph{task accuracy} --- not on \emph{reliability}. Existing agent benchmarks
-measure whether a pipeline succeeds, but cannot diagnose \emph{why} it failed,
-\emph{where} a cascade began, or \emph{which} routing decision caused the
-breakdown. We present \textbf{OrchestraBench}, a benchmark that evaluates
-how multi-agent systems \textbf{fail, recover, and decompose} as first-class,
-comparable metrics. OrchestraBench contributes (i) a controlled,
-seed-reproducible \textbf{failure-injection harness} over templated enterprise
-workflows, (ii) \textbf{cascade-radius} and per-failure-mode recovery as primary
-metrics, and (iii) a \textbf{routing-policy comparison} with bootstrap
-confidence intervals and paired tests where applicable. Our first experiment
-isolates the routing-mechanism question: on a
-26-case gold-labelled diagnostic, a keyword/flag heuristic --- representative of
-production rule-based routers --- scores \textbf{0\% on adversarial cases}
-(misleading or missing surface flags), while a model-driven router that reasons
-over intent scores \textbf{100\%}, matching the oracle on this diagnostic.
-This indicates that the heuristic's blind spot is a property of the routing
-\emph{mechanism}, not the diagnostic's inherent difficulty. Two further
-experiments, run with a real Claude agent over a \textbf{verifiable arithmetic
-dependency chain} as a controlled mechanism probe, isolate a reliability axis
-existing benchmarks leave undermeasured. Across five MAST failure modes, failure
-handling splits into \textbf{three tiers} --- a tool fault is fully recovered
-(\textbf{1.0}), ambiguous delegation is \emph{partially} recovered
-(\textbf{0.30}), and three latent/semantic modes never recover (\textbf{0.0}).
-Two behaviors make this a property of the model rather than of the construct:
-the tier \textbf{ordering survives} both reframing the identical computation as a
-loan-approval workflow \emph{and} a three-model sweep (Sonnet / Opus / Haiku),
-while absolute rates shift with context (tool $1.0\rightarrow0.7$, ambiguous
-$0.30\rightarrow0.40$), and \textbf{retry does not
-repair the latent modes} --- it reproduces the fault and only lengthens
-time-to-detection, so detection/attribution, not blind retry, is the necessary
-containment mechanism. As a corroborating structural signature, cascade radius
-grows with pipeline depth (mean 0.9 to 4.7 across depths 3--7). A
-policy-conditioned probe asks whether trusted-state repair can contain these
-cascades; an ablation shows its apparent gain is largely the trusted-state signal
-rather than autonomous detection, so we report it as a trusted-state probe, not a
-deployable routing result. We frame these as controlled-chain mechanism probes,
-not domain-workload claims (\S\ref{sec:limitations}).
+Agents SDK) are moving from demos to production, but existing benchmarks mostly
+measure final task accuracy. They do not characterize which orchestration
+decision failed, whether the system recovered, or how far an upstream error
+propagated. \textbf{OrchestraBench} evaluates failure handling through
+seed-controlled fault injection, per-mode recovery, cascade radius, and routing
+policy comparisons. On a 26-case routing diagnostic, a surface-flag heuristic
+scores 0\% on adversarial cases, while description-aware TF-IDF and model-driven
+routers both score 100\%. This result isolates a blind spot in the routing
+mechanism rather than demonstrating that model routing is always necessary.
+Experiments with a real Claude agent on a verifiable dependency chain reveal
+three recovery tiers across five MAST failure modes: tool faults fully recover
+(1.0), ambiguous delegation partially recovers (0.30), and three latent modes do
+not recover (0.0). The ordering persists under loan-approval reframing and across
+Sonnet, Opus, and Haiku, although absolute recovery rates shift. Blind retry does
+not repair latent faults, and mean cascade radius rises from 0.9 to 4.7 as
+pipeline depth grows from 3 to 7. A policy ablation further shows that apparent
+LLM containment largely depends on access to trusted upstream state rather than
+autonomous fault detection. These results establish controlled mechanism probes,
+not production-workload performance claims.
 \end{abstract}
 
 \ccsdesc[500]{Computing methodologies~Multi-agent systems}
@@ -79,8 +60,8 @@ recovery, cascade propagation}
 \maketitle
 
 \section{Introduction}
-Multi-agent systems increasingly orchestrate several specialized agents ---
-routers, retrievers, tool-callers, planners --- behind a single task. When such
+Multi-agent systems increasingly orchestrate several specialized agents,
+including routers, retrievers, tool-callers, and planners, behind a single task. When such
 a pipeline produces a wrong or low-quality answer in production, the failure is
 often \emph{silent}: a misrouted task still yields a plausible-looking response.
 Current benchmarks (AgentBench~\cite{agentbench}, OdysseyBench~\cite{odysseybench},
@@ -106,13 +87,13 @@ orchestration framework on \emph{reliability} rather than ergonomics.
   workflow suites is future work.
 \end{enumerate}
 
-\paragraph{What we find.} On a controlled arithmetic chain, orchestration
+\paragraph{Findings.} On a controlled arithmetic chain, orchestration
 failure handling splits into three tiers by fault type (tool faults recovered,
-ambiguous delegation partially, three latent/semantic modes never). The result we
-read as central is not the split itself but its \emph{robustness}: the tier
+ambiguous delegation partially, three latent/semantic modes never). The central
+result is not the split itself but its \emph{robustness}: the tier
 ordering survives reframing the identical computation as a business
 loan-approval workflow while absolute rates move with context, and \emph{retry
-does not repair the latent modes} --- evidence that failure handling is model
+does not repair the latent modes}; this is evidence that failure handling is model
 behavior under context, not an artifact of the construct. Cascade radius grows
 with pipeline depth (0.9 to 4.7 across depths 3--7) as a supporting structural
 signature (\S\ref{sec:limitations}).
@@ -134,7 +115,7 @@ signature (\S\ref{sec:limitations}).
 \section{Related Work}
 \label{sec:related}
 OrchestraBench sits among recent work that \emph{observes}, \emph{attributes}, or
-\emph{proposes} fixes for multi-agent failure; we differ by making controlled
+\emph{proposes} fixes for multi-agent failure. Its distinguishing unit of analysis is controlled
 injection, cascade radius, and routing-policy mechanism the unit of analysis
 (Table~\ref{tab:related}).
 
@@ -149,16 +130,16 @@ injection, cascade radius, and routing-policy mechanism the unit of analysis
 \midrule
 MAST~\cite{mast} (14 failure modes, 1{,}600+ traces, $\kappa{=}0.88$) &
 Empirically-grounded \emph{taxonomy} of observed MAS failures &
-We \emph{inject} that taxonomy under seed-controlled conditions and measure
-recovery + cascade \emph{per mode} --- MAST observes, we intervene \\
+The taxonomy is \emph{injected} under seed-controlled conditions to measure
+recovery and cascade \emph{per mode}; MAST observes, whereas OrchestraBench intervenes \\
 MAS-FIRE~\cite{masfire} &
 Fault injection + reliability evaluation; intra-/inter-agent fault taxonomy &
-\textbf{Closest prior work} (\S\ref{sec:novelty}). We differ on emphasis: cascade
+\textbf{Closest prior work} (\S\ref{sec:novelty}). OrchestraBench emphasizes cascade
 \emph{radius across pipeline depths} + \emph{routing-policy comparison} as the
 unit of analysis, not reliability scoring alone \\
 TraceElephant~\cite{traceelephant} (220 annotated traces) &
 Benchmark for post-hoc failure attribution in MAS &
-Attribution is observational; we add controlled seeding + cascade radius as
+Attribution is observational; OrchestraBench adds controlled seeding and cascade radius as
 \emph{primary} metrics \\
 Agents Failure Attribution~\cite{attribution} (Who\&When; 127 MAS) &
 Post-hoc attribution to the responsible agent/step &
@@ -166,14 +147,14 @@ Same: attribution is a means here, not the product \\
 Orchestration-pattern benchmark~\cite{orchpattern} (10k SEC filings) &
 Compares sequential / parallel / hierarchical / reflexive architectures on a
 cost-accuracy Pareto &
-Architecture comparison on accuracy/cost; we evaluate \emph{failure handling} and
-routing \emph{mechanism} --- complementary \\
+Architecture comparison on accuracy/cost; OrchestraBench evaluates \emph{failure handling} and
+routing \emph{mechanism}, a complementary objective \\
 AdaptOrch~\cite{adaptorch} &
 Task-adaptive orchestration \emph{framework} (+12--23\%) &
 A method; OrchestraBench is the benchmark that would evaluate it \\
 From Spark to Fire~\cite{sparkfire} &
 Errors cascade exponentially in pipelines &
-We operationalize this into a measurable cascade-radius benchmark \\
+OrchestraBench operationalizes this into a measurable cascade-radius benchmark \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -181,7 +162,7 @@ We operationalize this into a measurable cascade-radius benchmark \\
 \paragraph{Motivating data point.} \emph{Beyond the
 Strongest}~\cite{beyondstrongest} reports that on GPQA-Diamond at least one agent
 was correct in \textbf{95.5\%} of cases, yet orchestration reached only
-\textbf{87.4\%} --- i.e.\ orchestration \emph{discards} $\sim$8 points of
+\textbf{87.4\%}; orchestration therefore \emph{discards} $\sim$8 points of
 individually-recoverable correctness. OrchestraBench is built to attribute
 exactly this loss.
 
@@ -197,51 +178,43 @@ routing policies.}
 
 \subsection{Positioning Relative to Closest Prior Work}
 \label{sec:novelty}
-An honest audit (the space moved fast in early 2026) surfaces one direct overlap
-and our response:
+An audit of the rapidly changing literature surfaces one direct overlap and the
+corresponding differentiation:
 \begin{itemize}
   \item \textbf{MAS-FIRE~\cite{masfire} already performs controlled fault
-  injection + reliability evaluation}, overlapping our Exp 2/3 substantially. Our
-  differentiation is \emph{not} ``we inject failures'' (they do too); it is (a)
-  the \textbf{behavioral characterization} of failure handling --- the sharp
+  injection + reliability evaluation}, overlapping Experiments 2 and 3 substantially.
+  The differentiation is not failure injection itself; it is (a)
+  the \textbf{behavioral characterization} of failure handling: the sharp
   tool-vs-latent recovery split, its persistence under domain reframing, and
   retry's inability to repair latent faults; (b) \textbf{cascade radius as a
   stages-traversed metric across pipeline depths}, which MAS-FIRE does not
-  quantify (we report it honestly as partly structural on our verifiable chain);
-  and (c) the \textbf{routing-mechanism result} of Exp 1. In our reading,
+  quantify (reported as partly structural on the verifiable chain);
+  and (c) the \textbf{routing-mechanism result} of Experiment 1. A full-text comparison indicates that
   MAS-FIRE does not quantify cascade depth as a stages-traversed metric and does
   not vary routing policy; its axes are topology (MetaGPT / Table-Critic /
-  CAMEL), fault-type (15), and model. Our per-routing-policy containment is a
+  CAMEL), fault type (15), and model. The per-routing-policy containment result is a
   probe rather than a headline (the \S\ref{sec:policyprobe} ablation shows the LLM policy's gain is
   largely the trusted-state signal). OrchestraBench therefore complements
   MAS-FIRE by adding a behavioral, depth-resolved view of the same failure
   taxonomy.
   \item \textbf{Attribution benchmarks~\cite{traceelephant,attribution} are
-  observational/post-hoc} --- a different instrument from seeded, reproducible
+  observational/post-hoc}, which is a different instrument from seeded, reproducible
   injection + recovery.
-  \item \textbf{Internal overlap: IntentBench~\cite{intentbench}} evaluates
-  whether the agent's \emph{understanding of intent} is correct (intent-spec vs.\
-  syntactic tool-call correctness); OrchestraBench evaluates which
-  \emph{orchestration action} to take given a correct understanding and how those
-  decisions cascade. We measure the \textbf{decision policy and its failure
-  propagation}, not intent correctness --- complementary ends of the pipeline,
-  no measurement overlap.
 \end{itemize}
 
 \section{The OrchestraBench Benchmark}
-OrchestraBench is released as a reusable artifact --- a seed-controlled workflow
-generator, the \texttt{FailureInjector}, the routing-policy suite, and the
-analysis scripts --- paired with the initial mechanism-probe results reported
-here; the broad multi-domain evaluation it is designed to host is future work.
+OrchestraBench is a reusable evaluation artifact comprising a seed-controlled
+workflow generator, a failure-injection mechanism, and a routing-policy suite.
+The initial mechanism-probe results are reported here; broad multi-domain
+evaluation remains future work.
 
 \textbf{Workflow suites.} Synthetically generated from templated task graphs
-(stages, inter-task dependencies, per-task \texttt{complexity\_score}),
+(stages, inter-task dependencies, and per-task complexity scores),
 author-screened for realism. Three enterprise families: finance approval
 (4 stages), HR onboarding (5 stages), DevOps deployment (5 stages).
 
 \textbf{Routing decision space.} Each task is routed to one of four actions:
-\texttt{DIRECT\_TOOL}, \texttt{CODE\_EXECUTION}, \texttt{DECOMPOSE},
-\texttt{REASON\_ONLY}.
+direct tool use, code execution, decomposition, or reasoning only.
 
 \textbf{Gold labels.} For the failure-recovery, cascade, and decomposition
 experiments (Exp~2--4), ground truth is \emph{objective}: an exact-match check
@@ -252,14 +225,12 @@ intent; a two-annotator protocol with reported inter-annotator agreement
 (\S\ref{sec:limitations}).
 
 \textbf{Failure injection.} Failure scenarios are seeded \textbf{deterministically}
-on top of the suites via the \texttt{FailureInjector}, so each scenario is
+on top of the suites through a failure injector, so each scenario is
 reproducible from a seed.
 
 \textbf{Metrics.} Primary reported metrics are routing accuracy,
-per-failure-mode recovery rate, \textbf{cascade radius}, time-to-detection,
-recovery completeness, and decomposition delegation fidelity. The harness also
-records routing macro-F1, per-class routing metrics, success rate, latency, cost,
-and orchestration efficiency for larger suite-level comparisons.
+per-failure-mode recovery rate, \textbf{cascade radius}, decomposition
+delegation fidelity, and granularity error.
 
 \section{Experimental Setup}
 \label{sec:setup}
@@ -276,29 +247,42 @@ Fixed & Baseline & Zero-intelligence lower bound (always one route) \\
 Heuristic & Baseline & Rule/keyword routing on complexity + flags \\
 LLM-as-Router & Test & Model decides routing per task by reasoning over
 description + metadata \\
-Retry(heuristic) & Test & Adds automatic retry --- does retry alone contain
-cascades? \\
+Retry(heuristic) & Test & Adds automatic retry; tests whether retry alone contains
+cascades \\
 Oracle & Ceiling & Routes to the gold label (upper bound) \\
 \bottomrule
 \end{tabular}
 \end{table}
-Reported confidence intervals use 95\% bootstrap CIs. For the paired
-comparisons (Exp 4; the policy ablation) we report an \emph{exact} two-sided
+The principal metrics are calculated as
+\begin{align}
+ A &= \frac{1}{N}\sum_{i=1}^{N}\mathbb{1}[\hat{r}_i=r_i^*], \\
+ R_m &= \frac{1}{N_m}\sum_{i:m_i=m}\mathbb{1}[\hat{y}_i=y_i^*], \\
+ C_i &= \sum_{s>j_i}\mathbb{1}[\hat{z}_{i,s}\neq z_{i,s}^*], \\
+ D_i &= \frac{1}{|G_i^*|}\sum_{g\in G_i^*}\mathbb{1}[g\in\hat{G}_i], \\
+ Q_i &= \bigl||\hat{G}_i|-|G_i^*|\bigr|.
+\end{align}
+Here $A$ is routing accuracy, $R_m$ is recovery rate for injected mode $m$,
+$C_i$ is cascade radius after injection stage $j_i$, $D_i$ is delegation
+fidelity, and $Q_i$ is granularity error. The variables $r_i^*$, $y_i^*$, and
+$G_i^*$ denote the gold route, final output, and ordered gold sub-results,
+respectively; hats denote observed outputs. Reported confidence intervals use
+95\% bootstrap CIs. For
+the paired comparisons (Experiment 4; the policy ablation), the analysis uses an \emph{exact} two-sided
 sign-flip permutation $p$ ($\alpha = 0.05$): with small, often-separated paired
 samples the percentile-bootstrap $p$ is anti-conservative (it collapses to $0$
 when every paired difference shares a sign), so the permutation test is the
 honest instrument. Per-mode aggregates are $n{=}30$ (Exp 2) and $n{=}120$/depth
 (Exp 3), pooling the baseline policies. The fully-deterministic cells (e.g.\
 context pollution at final-task success 0.0) remain point masses regardless of
-$n$ --- a corrupted latent state always fails the final task --- so their CIs are
+$n$ because a corrupted latent state always fails the final task, so their CIs are
 zero-width by construction; the stochastic cells (ambiguous delegation; the
 domain framings) carry informative CIs (\S\ref{sec:limitations}).
 
 \section{Results}
 \label{sec:results}
-\subsection{Experiment 1 --- Routing Policy Comparison (measured)}
+\subsection{Experiment 1: Routing Policy Comparison}
 \label{sec:exp1}
-We isolate the routing-mechanism question on a focused diagnostic of
+The routing-mechanism question is isolated on a focused diagnostic of
 \textbf{26 expert-labelled gold cases} covering all four routing decisions: 16
 \emph{aligned} (surface flags match intent) and 10 \emph{adversarial} (flags
 missing or misleading, but the description's intent is unambiguous). The
@@ -329,19 +313,19 @@ Oracle (ceiling) & 100\% & 100\% & 100\% \\
 them (0\% $\to$ 100\%; Wilson 95\% CI on the 10 adversarial cases $[0.00, 0.28]$
 vs.\ $[0.72, 1.00]$), matching the oracle on this diagnostic. The contrast is not
 merely keyword-versus-LLM: a \textbf{mid-strength TF-IDF router} that simply reads
-the task \emph{description} against fixed per-route prototypes --- no model, no
-learned weights --- already recovers every adversarial case (100\%), while giving
+the task \emph{description} against fixed per-route prototypes, without a model
+or learned weights, already recovers every adversarial case (100\%), while giving
 back a few aligned cases where the surface flags were in fact the cleaner signal
 (88\%). The takeaway is not a smooth ``more reading is better'' gradient:
 surface-flag matching actually scores \emph{below} the no-signal baseline on
 adversarial cases (0\% vs.\ 20\%), since misleading flags are worse than none. The
-sharp line is \emph{what} the router reads --- any router that reads the task
+sharp line is \emph{what} the router reads: any router that reads the task
 \emph{description} clears the adversarial set (TF-IDF and LLM both 100\%), while
 flag-matching alone collapses to 0\% (Fig.~\ref{fig:exp1ladder}). Because a shallow text router already clears
 the adversarial set, the heuristic's collapse is a property of the routing
-\textbf{mechanism} --- matching surface flags that, by construction, decouple from
-intent --- not of inherent task difficulty. The adversarial set is deliberately a
-worst case for surface-flag matching; we read Exp 1 as isolating \emph{when}
+\textbf{mechanism}, specifically matching surface flags that by construction
+decouple from intent, rather than inherent task difficulty. The adversarial set is deliberately a
+worst case for surface-flag matching; Experiment 1 therefore isolates \emph{when}
 keyword routing fails (flags decoupled from intent), not as a general
 difficulty-graded benchmark. Larger workflow-suite evaluation is the intended
 setting for a graded comparison once the diagnostic no longer saturates.
@@ -356,15 +340,13 @@ isolating the heuristic's blind spot as a mechanism property.}
 \label{fig:exp1ladder}
 \end{figure}
 
-\subsection{Experiment 2 --- Failure Injection and Recovery (real Claude
-measured run; core)}
-\textbf{Design.} Five MAST failure modes --- \emph{ambiguous delegation},
+\subsection{Experiment 2: Failure Injection and Recovery}
+\textbf{Design.} Five MAST failure modes, \emph{ambiguous delegation},
 \emph{tool-invocation error}, \emph{context pollution}, \emph{conflicting
-sub-agent outputs}, \emph{premature action} --- injected at the \textbf{prompt
+sub-agent outputs}, and \emph{premature action}, are injected at the \textbf{prompt
 level} into a verifiable arithmetic dependency chain executed by a \textbf{real
 Claude agent} (Sonnet 4.6), under fixed, heuristic, and retry policies. Real
-recovery / cascade are measured by exact-match against ground truth; the
-measured-run module is included in the repository.
+recovery and cascade are measured by exact match against ground truth.
 
 \begin{table}[t]
 \centering
@@ -391,24 +373,24 @@ premature\_action & 0.00 & 2.00 & 0.00 & 2.00 \\
 
 \textbf{Real measured findings (Sonnet 4.6, $N{=}150$, $n{=}30$/mode).}
 Failure handling splits into \textbf{three tiers}. (i) The tool-invocation mode
-is \textbf{fully recovered} (recovery 1.0, cascade radius 0) --- the agent
+is \textbf{fully recovered} (recovery 1.0, cascade radius 0); the agent
 recomputes by hand when the tool fails. (ii) \textbf{Ambiguous delegation is
 partially recovered} (final-task success \textbf{0.30 [0.13, 0.47]}, cascade
-radius 1.40) --- with $n{=}30$ the agent infers the intended operation about a
+radius 1.40); with $n{=}30$ the agent infers the intended operation about a
 third of the time, a genuinely \emph{stochastic} cell rather than a point mass.
 (iii) The remaining three latent/semantic modes (context pollution, conflicting
 outputs, premature action) \textbf{never recover} (final-task success
 \textbf{0.0}) and cascade to every downstream stage. Critically, the retry policy
 \textbf{does not recover the latent modes}: retrying while the failure is still
-present reproduces the error and only \textbf{lengthens time-to-detection} ---
+present reproduces the error and only \textbf{lengthens time-to-detection};
 retry repairs retryable tool faults but not failures needing attribution, state
 repair, or semantic validation (RQ3/RQ4). The stochastic cells now carry
 informative CIs (ambiguous 0.30 [0.13, 0.47]); the fully-deterministic 0.0 / 1.0
 cells remain point masses by construction (\S\ref{sec:limitations}).
 
 \textbf{Domain-grounded validation (loan-approval workflow, $N{=}150$).} To test
-whether these signatures are an artifact of the abstract arithmetic chain, we
-re-ran the \emph{identical} failure injection on a domain-grounded variant: the
+whether these signatures are an artifact of the abstract arithmetic chain, the
+\emph{identical} failure injection was repeated on a domain-grounded variant: the
 same verifiable computation reframed as a multi-role loan-approval pipeline
 (Intake Officer $\to$ Risk Analyst $\to$ Compliance Officer $\to$ Approval
 Manager), each stage prompted in business terms. \textbf{The core ordering
@@ -425,29 +407,28 @@ structural tautology, and directly addresses the construct-validity concern
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{exp2_arith_vs_domain.png}
-\caption{Experiment 2 --- failure-mode final-task success, arithmetic chain vs.\
+\caption{Experiment 2: failure-mode final-task success, arithmetic chain vs.\
 loan-approval workflow; the failure-mode \emph{ordering} is robust across framings
 while absolute rates shift (real Claude, $N{=}150$ each).}
 \label{fig:exp2}
 \end{figure}
 
 \textbf{Cross-model check (Sonnet 4.6 / Opus 4.8 / Haiku 4.5, $N{=}150$ each).}
-To test whether the tier structure is specific to one model, we re-ran the
-arithmetic-chain probe on three Claude tiers spanning the weak/mid/strong
-capability range (Table~\ref{tab:crossmodel}). The core structure is
+To test whether the tier structure is specific to one model, the
+arithmetic-chain probe was repeated across three Claude tiers spanning the
+weak/mid/strong capability range (Table~\ref{tab:crossmodel}). The core structure is
 \textbf{model-invariant}: tool faults are fully recovered (1.0) and the two
 catastrophic latent modes (context pollution, premature action) never recover
 (0.0) in \emph{all three} models. As with the domain reframing, only the
 stochastic ambiguous-delegation rate moves with the model (0.10--0.33) without
 changing the ordering (the Sonnet re-run, 0.33, matches the main-table 0.30
-within $n{=}30$ noise). The tool-vs-latent gap --- the paper's central finding
---- thus holds across capability tiers, not just Sonnet.
+within $n{=}30$ noise). The tool-vs-latent gap, the paper's central finding,
+thus holds across capability tiers, not just Sonnet.
 
 \begin{table}[t]
 \centering
 \caption{Cross-model check: per-mode final-task success on the arithmetic chain
-across three Claude tiers (real Claude, $N{=}150$ each, $n{=}30$/mode;
-\texttt{exp2\_crossmodel.csv}). The tool-vs-latent structure is invariant; only
+across three Claude tiers (real Claude, $N{=}150$ each, $n{=}30$/mode). The tool-vs-latent structure is invariant; only
 the stochastic ambiguous rate moves with the model.}
 \label{tab:crossmodel}
 \small
@@ -464,8 +445,7 @@ premature\_action & 0.00 & 0.00 & 0.00 \\
 \end{tabular}
 \end{table}
 
-\subsection{Experiment 3 --- Cascade Propagation Depth (real Claude measured run,
-$N{=}750$; core)}
+\subsection{Experiment 3: Cascade Propagation Depth}
 \textbf{Design.} Inject a single seeded error at stage 1 of variable-depth
 pipelines (depths 3 through 7) and measure how far it propagates. \textbf{Cascade
 radius} (downstream stages corrupted) is a differentiator vs.\ MAS-FIRE,
@@ -505,25 +485,24 @@ lower (0.7 / 1.4 / 2.2 / 2.5 / 3.7) because it partially recovers, and
 tool-invocation errors stay at 0 at every depth (the agent recomputes by hand).
 \textbf{This quantifies a stages-traversed signature MAS-FIRE leaves unmeasured};
 on the verifiable chain the deterministic modes' growth is partly structural
-(\S\ref{sec:limitations}), so we read the depth-scaling as corroborating rather
+(\S\ref{sec:limitations}), so the depth-scaling is treated as corroborating rather
 than as the paper's headline.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{exp3_cascade_by_depth.png}
-\caption{Experiment 3 --- mean cascade radius vs.\ pipeline depth; latent/semantic
+\caption{Experiment 3: mean cascade radius vs.\ pipeline depth; latent/semantic
 modes scale 0.93 $\to$ 4.67 across depths 3--7 while tool faults stay at
 0 (real Claude, $N{=}750$).}
 \label{fig:exp3}
 \end{figure}
 
-\subsection{Experiment 4 --- Decomposition Quality (real Claude measured run,
-$N{=}40$; secondary)}
+\subsection{Experiment 4: Decomposition Quality}
 For composite tasks $(a \mathbin{op} b) \mathbin{op} (c \mathbin{op} d)$ with a
-canonical 3-step gold decomposition, we score the produced decomposition against
-gold --- \textbf{delegation fidelity} (gold sub-results recovered),
-\textbf{granularity error}, \textbf{wasted sub-tasks} --- comparing a
-\texttt{monolithic} (single-step) vs.\ a \texttt{decompose} (planner) policy.
+canonical 3-step gold decomposition, the produced decomposition is scored against
+gold using \textbf{delegation fidelity} (gold sub-results recovered) and
+\textbf{granularity error}, comparing a
+monolithic (single-step) versus decomposition (planner) policies.
 
 \begin{table}[t]
 \centering
@@ -546,26 +525,26 @@ granularity $-2.0$, $p{=}1.9{\times}10^{-6}$} \\
 \end{tabular}
 \end{table}
 
-\textbf{Real measured findings (Sonnet 4.6, $N{=}40$).} The \texttt{decompose}
+\textbf{Real measured findings (Sonnet 4.6, $N{=}40$).} The decomposition
 policy produces a faithful three-step decomposition (delegation fidelity
-\textbf{1.00}, granularity error \textbf{0}), while \texttt{monolithic} reaches
+\textbf{1.00}, granularity error \textbf{0}), while the monolithic policy reaches
 the correct final answer but exposes no delegable sub-structure (fidelity
 \textbf{0.37 [0.33, 0.42]}, granularity error \textbf{2}). This fidelity gap is
 large and statistically significant under an exact sign-flip permutation test
 over the 20 shared tasks: \textbf{$+0.63$, 95\% CI [0.58, 0.67], $p{=}1.9{\times}10^{-6}$}
-(Table~\ref{tab:exp4}). Notably, \texttt{final\_correct} is \textbf{1.0 for both}
---- the arithmetic is easy enough that both get the answer; the discriminator is
+(Table~\ref{tab:exp4}). Notably, final correctness is \textbf{1.0 for both}
+because the arithmetic is easy enough that both get the answer; the discriminator is
 the \textbf{decomposition structure}, not final correctness. For multi-agent
 orchestration this is exactly the point: a monolithic agent can be \emph{right}
 yet produce nothing a planner can delegate, audit, or recover from.
 
 \subsection{Policy-conditioned containment probe (real Claude, $N{=}75 + N{=}225$)}
 \label{sec:policyprobe}
-Experiments 2--3 pool over baseline policies; we add \textbf{LLM-as-router} and
+Experiments 2--3 pool over baseline policies; \textbf{LLM-as-router} and
 \textbf{Oracle} policies to ask whether the routing policy itself can govern
 containment. \textbf{The LLM-policy semantics are an explicit modelling
 assumption}: at the injected stage the router is given the trusted upstream value
-and licensed to detect and correct the anomaly. We therefore treat the LLM row as
+and licensed to detect and correct the anomaly. The LLM row is therefore treated as
 a strong self-correction probe rather than a clean estimate of deployable routing
 without trusted state.
 
@@ -592,110 +571,68 @@ LLM router stays nearly flat (0.25 / 0.75 / 0.83) and Oracle fully contains (0 /
 0 / 0). At depth 7 the LLM router cuts cascade radius
 \textbf{$\sim$5.5$\times$} versus the baselines. This suggests that containment
 benefits can become larger in deeper pipelines, while the deployable-routing
-version remains future work (Figure~\ref{fig:policy}). The policy CSVs are
-committed under \texttt{data/measured/}.
+version remains future work (Figure~\ref{fig:policy}).
 
 \textbf{Ablation: the model, or the hint?} The rows above hand the router the
-trusted upstream value --- a possible information leak. Re-running Exp 2 as an
+trusted upstream value, which creates a possible information leak. Re-running Experiment 2 as an
 independent, larger sweep ($N{=}180$; its LLM estimate 0.67 is a separate sample
 from Table~\ref{tab:policy}'s $N{=}75$ value 0.83) with an added
-\texttt{llm\_noupstream} policy (same self-correction, \emph{no} trusted-upstream
+LLM-without-trusted-state policy (same self-correction, \emph{no} trusted-upstream
 hint) collapses latent recovery from \textbf{0.67 [0.46, 0.83]} to
 \textbf{0.08 [0.00, 0.21]}, down to the baseline level (paired drop
 \textbf{0.58 [0.33, 0.79], $p{=}5.19{\times}10^{-4}$}, $n{=}24$ pairs). The LLM policy's containment is thus
-\emph{mostly the trusted-upstream signal, not autonomous detection}: we read the
+\emph{mostly the trusted-upstream signal, not autonomous detection}. The
 LLM column as a trusted-state probe, not evidence that an LLM router autonomously
-contains latent cascades (\texttt{exp2\_ablation\_real.csv}).
+contains latent cascades.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{exp3_policy_cascade.png}
-\caption{Experiment 3 --- mean latent cascade radius vs.\ pipeline depth per
+\caption{Experiment 3: mean latent cascade radius vs.\ pipeline depth per
 routing policy; baseline grows with depth while the trusted-state LLM probe stays
 nearly flat and Oracle fully contains (real Claude, $N{=}225$).}
 \label{fig:policy}
 \end{figure}
 
 \section{Discussion}
-Experiment 1 establishes the paper's first reproducible claim: routing
-reliability depends on \emph{mechanism}. Experiments 2 and 3 then deliver the
-central behavioral finding: the agent's failure handling \emph{splits sharply by
-fault type}. A tool-invocation fault is fully recovered (recovery 1.0) --- the
-agent recomputes the value by hand --- ambiguous delegation is \emph{partially}
-recovered (0.30, the agent sometimes infers the intended operation), and the
-remaining three latent/semantic modes are \emph{never} recovered (0.0
-final-task success); and \textbf{retry does not repair the latent modes}: it
-reproduces the failure and only lengthens time-to-detection, so
-\emph{detection/attribution}, not blind retry, is the necessary containment
-mechanism. Crucially this split is \emph{model behavior, not a construct
-artifact}: it survives reframing the identical computation as a loan-approval
-workflow --- the failure-mode ordering persists while absolute rates shift with
-context (Fig.~\ref{fig:exp2}). On top of this we quantify a structural signature
-prior reliability benchmarks leave unmeasured: cascade radius grows with pipeline
-depth (0.9 to 4.7 across depths 3--7, near-linear); on this verifiable chain that
-growth is partly by construction (\S\ref{sec:limitations}), so we read it as
-corroborating the depth-scaling of latent cascades rather than as the headline.
-The policy-conditioned extension shows the potential value of trusted-state
-repair, but its deployable interpretation is deliberately limited
-(\S\ref{sec:limitations}). These are mechanism probes on a controlled chain;
-domain-workflow validation is the next step.
+Experiment 1 shows that routing reliability depends on what the router reads:
+surface flags fail when they conflict with intent, while description-aware
+methods recover. Experiments 2 and 3 identify the central behavioral result:
+fault handling separates into recoverable tool errors, partially recoverable
+ambiguity, and unrecovered latent faults. Retry extends detection latency without
+repairing the latter. The ordering persists under domain reframing while rates
+shift, supporting a model-behavior interpretation. Cascade growth supplies a
+depth-resolved structural signature, although part of that growth follows from
+the dependency-chain design. Finally, the policy ablation limits the apparent
+value of LLM routing to settings with trusted upstream state. Reliable autonomous
+fault detection remains open.
 
 \section{Limitations}
 \label{sec:limitations}
 \begin{itemize}
   \item The Exp 1 diagnostic is small (26 cases) and \emph{saturates} for a
-  capable model --- it is a mechanism probe, not a difficulty benchmark; the
-  larger workflow-suite results are needed for a graded comparison. Its labels
-  are author-provided; a two-annotator protocol with reported $\kappa$ is future
-  work for the larger suite.
-  \item Workflows are synthetically generated; real-world pipeline validation is
-  future work.
-  \item \textbf{Model coverage.} The core Exp 2--4 numbers are on Claude Sonnet
-  4.6. A three-model cross-check (Sonnet 4.6 / Opus 4.8 / Haiku 4.5,
-  Table~\ref{tab:crossmodel}) confirms the tool-vs-latent structure is
-  \emph{model-invariant} across capability tiers --- tool faults fully recovered
-  and the catastrophic latent modes never recovered in all three --- with only
-  the stochastic ambiguous rate moving. A broader non-Claude sweep (e.g.\ GPT,
-  Gemini) via the same \texttt{scripts/run\_exp2\_crossmodel.py} harness remains
-  future work.
-  \item \textbf{Modest samples.} Per-mode aggregates are $n{=}30$ (Exp 2) and
-  $n{=}120$/depth (Exp 3); the fully-deterministic cells still yield zero-width
-  CIs by construction (a corrupted latent state always fails the final task),
-  while the stochastic cells now carry informative intervals. Larger, more
-  diverse workflow suites remain future work.
-  \item \textbf{Construct validity of Exp 2/3.} The failure-recovery and cascade
-  experiments run on a \emph{verifiable arithmetic dependency chain}, chosen for
-  clean ground truth, not a domain workflow. In this construct cascade radius is
-  \textbf{partly by design} --- a downstream stage consumes the upstream value,
-  so a latent corruption propagates to $\sim$(depth $-$ 2) stages --- so we
-  present Exp 2/3 as \textbf{controlled mechanism probes}. The evidence that this
-  measures model behavior rather than a tautology is the
-  non-determinism we observe (ambiguous delegation stays below the structural
-  maximum at every depth --- mean cascade 2.2 vs.\ 3 at depth 5 --- and recovers
-  0.30 of the time) and the domain-grounded re-run
-  (Figure~\ref{fig:exp2}): the failure-mode \emph{ordering} mostly persists
-  across framings while absolute rates shift with context. Full finance /
-  HR / DevOps suite validation remains future work.
-  \item \textbf{Single LLM, not a literal multi-agent system.} Exp 2/3 execute one
-  Claude agent over a staged chain with prompt-level fault injection ---
-  simulating orchestration failure modes rather than wiring $N$ independent
-  agents; a real multi-agent harness is future work.
-  \item \textbf{LLM-policy semantics are a modelling assumption.} The
-  policy-conditioned results define the LLM router as a stronger pass given the
-  trusted upstream value and licensed to self-correct; the absolute LLM numbers
-  depend on this choice. The Oracle (gold-repair ceiling) and baseline columns
-  are unambiguous, but the LLM column should be read as a trusted-state
-  self-correction probe, not yet as a deployable routing estimate. To isolate whether
-  the LLM gain reflects the model detecting the fault versus being handed the trusted
-  upstream, we ran an ablation policy (\texttt{llm\_noupstream}) that drops the
-  trusted-upstream hint: latent recovery collapses to near-baseline (\S\ref{sec:policyprobe}), confirming
-  the LLM column is a trusted-state probe, not autonomous detection.
+  capable model. It is a mechanism probe rather than a difficulty benchmark.
+  Labels are author-provided; a larger suite requires independent annotation and
+  reported agreement.
+  \item Experiments 2 and 3 use a synthetic arithmetic dependency chain and one
+  Claude agent rather than independent agents. Cascade growth is partly
+  structural because downstream stages consume upstream values. The
+  loan-approval reframing reduces, but does not eliminate, this construct-validity
+  risk; real multi-agent workflow validation remains necessary.
+  \item Per-mode samples are $n{=}30$ in Experiment 2 and $n{=}120$/depth in
+  Experiment 3. Zero-width intervals occur in deterministic cells by
+  construction. The model check spans three Claude tiers, not independent model
+  providers; broader tasks and non-Claude models remain future work.
+  \item Policy-conditioned LLM results assume access to trusted upstream state.
+  Without that signal, recovery falls to baseline (\S\ref{sec:policyprobe}). The
+  result is therefore a trusted-state repair probe, not an autonomous detection
+  estimate.
 \end{itemize}
 
 \section{Ethics and Broader Impact}
 OrchestraBench evaluates the \emph{reliability} of automated orchestration.
 Improving failure attribution and cascade containment is intended to make
-production AI systems \textbf{safer, more auditable, and cheaper to operate} ---
+production AI systems \textbf{safer, more auditable, and cheaper to operate},
 surfacing silent failures before deployment rather than after.
 \begin{itemize}
   \item \emph{Leaderboard overfitting}: a public reliability benchmark can
@@ -703,41 +640,26 @@ surfacing silent failures before deployment rather than after.
   \textbf{held-out} failure scenarios, and reporting cost alongside accuracy
   where deployment-cost comparisons are made.
   \item \emph{Dual use}: cataloguing how orchestrators fail could inform
-  adversarial prompting. Mitigation: the injected modes are already public (MAST);
-  we add measurement, not new attack surface.
-  \item \emph{Over-trust}: a high score must not be read as production safety. We
-  state scope limits (synthetic workflows; mechanism probes) explicitly.
+  adversarial prompting. Mitigation: the injected modes are already public (MAST),
+  and OrchestraBench adds measurement rather than new attack surface.
+  \item \emph{Over-trust}: a high score must not be read as production safety.
+  Scope limits (synthetic workflows; mechanism probes) are stated explicitly.
 \end{itemize}
-\textbf{AI-use disclosure.} Generative AI tools were used for limited editorial
-and coding assistance; all results, citations, and claims were checked against
-committed code, data, and cited records.
-
 No human-subjects data is used; all workflows are synthetic and include no real
 applicants, employees, customers, or proprietary records.
 
 \section{Reproducibility}
-Failure scenarios are regenerable from fixed seeds, and every reported aggregate
-is recomputable from committed artifacts. The Exp 1 reproduction script
-regenerates the \S\ref{sec:exp1} table from the committed gold set (offline baselines need
-no key; the LLM row runs when the Anthropic API key is set), and
-\texttt{scripts/run\_exp1\_baselines.py} recomputes the Fixed / Heuristic /
-TF-IDF rows and Fig.~\ref{fig:exp1ladder} fully offline. A model-agnostic
-cross-model harness (\texttt{scripts/run\_exp2\_crossmodel.py}) re-runs the
-five-mode probe on any set of models into a pooled comparison table. The measured
-analysis script recomputes every Exp 2/3/4 and policy-probe number above
-(per-mode recovery, cascade radius by depth, decomposition fidelity, and
-trusted-state ablation) with bootstrap 95\% CIs and exact paired permutation
-tests, directly from the committed CSVs (offline, no key).
-Code is Apache-2.0; data and failure scenarios are seeded; the full test suite
-(151 tests) runs offline on Python 3.10/3.11/3.12. Total real-LLM cost across the
-project is $\approx\$4$ (Sonnet 4.6; short arithmetic prompts), so reproduction
-is negligible.
+Failure scenarios are regenerated from fixed seeds, and every reported aggregate
+is recomputed from released gold labels and measured records using the definitions
+in \S\ref{sec:setup}. The supplementary artifact includes model identifiers,
+prompts, sample sizes, random seeds, and measured records. Total real-LLM cost was
+approximately $\$4$ because the controlled tasks use short prompts.
 
 \section{Conclusion}
 OrchestraBench reframes multi-agent evaluation from ``did the task succeed?'' to
 ``did the orchestrator route, recover, and decompose reliably?'' Experiment 1
-delivers a clean, reproducible result --- model-driven routing closes a
-0\%$\to$100\% adversarial gap that keyword routing cannot --- while the
+delivers a clean, reproducible result: model-driven routing closes a
+0\%$\to$100\% adversarial gap that keyword routing cannot, while the
 failure-injection experiments surface, on a controlled chain, the reliability
 axis production teams most need: a sharp three-tier fault split (tool faults
 fully recovered, ambiguous delegation partially recovered, three semantic faults

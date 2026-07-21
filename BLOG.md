@@ -42,7 +42,7 @@ On a focused routing diagnostic, a keyword/flag heuristic (the kind of rule-base
 
 ## What this is — and isn't
 
-We're deliberate about scope. These are **controlled mechanism probes** on a verifiable task chain, not a domain-workload leaderboard. The failure-mode ordering holds when we reframe the same computation as a business (loan-approval) workflow, which tells us we're measuring real model behavior rather than an artifact — but the next steps are broader workflow suites, a cross-model sweep, and a fully multi-agent harness. The point of OrchestraBench isn't a single score; it's giving teams a way to ask *where* and *how* their orchestration breaks before it ships.
+We're deliberate about scope. These are **controlled mechanism probes** on a verifiable task chain, not a domain-workload leaderboard. The failure-mode ordering holds when we reframe the same computation as a business (loan-approval) workflow and across three Claude capability tiers, which indicates that the result reflects model behavior rather than only the original framing. The next steps are broader workflow suites, a cross-provider sweep, and a fully multi-agent harness. The point of OrchestraBench isn't a single score; it's giving teams a way to ask *where* and *how* their orchestration breaks before it ships.
 
 ## Read more
 
