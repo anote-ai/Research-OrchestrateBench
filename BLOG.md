@@ -1,6 +1,6 @@
 # Measuring How Multi-Agent AI Pipelines Fail — Not Just Whether They Succeed
 
-*Blog post for the Anote research hub. Authors: Yidian Chen, Yingzi Gu, Natan Vidra, Spurthi Setty, and Sharon Zheng. Based on the OrchestraBench paper (AAAI 2027 submission). Non-anonymized — this is the public-facing version, safe to brand.*
+*Blog post for the Anote research hub. Authors: Yidian Chen, Yingzi Gu, Natan Vidra, Spurthi Setty, and Sharon Zheng. Based on the OrchestraBench research paper. Non-anonymized — this is the public-facing version.*
 
 ---
 
@@ -42,7 +42,7 @@ On a focused routing diagnostic, a keyword/flag heuristic (the kind of rule-base
 
 ## What this is — and isn't
 
-We're deliberate about scope. These are **controlled mechanism probes** on a verifiable task chain, not a domain-workload leaderboard. The failure-mode ordering holds when we reframe the same computation as a business (loan-approval) workflow, which tells us we're measuring real model behavior rather than an artifact — but the next steps are broader workflow suites, a cross-model sweep, and a fully multi-agent harness. The point of OrchestraBench isn't a single score; it's giving teams a way to ask *where* and *how* their orchestration breaks before it ships.
+We're deliberate about scope. These are **controlled mechanism probes** on a verifiable task chain, not a domain-workload leaderboard. The failure-mode ordering holds when we reframe the same computation as a business (loan-approval) workflow and across the initial Sonnet/Opus/Haiku sweep, which tells us we're measuring real model behavior rather than a single-prompt artifact. The next steps are broader workflow suites, broader cross-provider comparisons, and a fully multi-agent harness. The point of OrchestraBench isn't a single score; it's giving teams a way to ask *where* and *how* their orchestration breaks before it ships.
 
 ## Read more
 

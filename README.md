@@ -1,8 +1,8 @@
-# OrchestrateBench
+# OrchestraBench
 
 > **When should an LLM orchestrator decompose a task, call a tool, execute code, or simply reason?**
 
-OrchestrateBench is a research benchmark for evaluating the orchestration
+OrchestraBench is a research benchmark for evaluating the orchestration
 meta-decision layer of multi-agent LLM systems: routing, failure recovery, and
 cascade propagation, and decomposition quality. The repository supports both
 mechanism-level benchmarking inside the repo harness and paper-oriented analysis
@@ -18,7 +18,7 @@ workflows that export Markdown and LaTeX artifacts directly.
 
 ## What This Repository Contributes
 
-OrchestrateBench focuses on four research questions:
+OrchestraBench focuses on four research questions:
 
 - **Routing value**: when does intelligent routing beat a zero-decision baseline?
 - **Routing mechanism**: do failures come from task difficulty or from the
@@ -202,7 +202,7 @@ If you need a BibTeX entry, the repository currently recommends:
 
 ```bibtex
 @misc{orchestratebench2026,
-  title   = {OrchestrateBench},
+  title   = {OrchestraBench},
   author  = {Yidian Chen and Yingzi Gu and Natan Vidra and Spurthi Setty and Sharon Zheng},
   year    = {2026},
   url     = {https://github.com/anote-ai/Research-OrchestrateBench},
