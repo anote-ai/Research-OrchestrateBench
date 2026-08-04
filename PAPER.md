@@ -1,6 +1,6 @@
 # OrchestraBench: Evaluating Multi-Agent Orchestration Failure Modes, Recovery, and Decomposition Quality
 
-**Authors**: Yidian Chen, Yingzi Gu · **Supervisor**: Natan Vidra (Anote)
+**Authors**: [Yidian Chen](https://openreview.net/profile?id=~Yidian_Chen1), [Yingzi Gu](https://openreview.net/profile?id=~Yingzi_Gu1), [Natan Vidra](https://openreview.net/profile?id=~Natan_Vidra1), [Spurthi Setty](https://openreview.net/profile?id=~Spurthi_Setty1), [Sharon Zheng](https://openreview.net/profile?id=~Sharon_Zheng1)
 **Target venues**: DAI 2026 Research Track (8/3) · EMNLP ORACLE workshop (9/18) · AAAI 2027 (7/28)
 
 > **DRAFT v0.7 (2026-07-02, addresses issue #8).** Built from the approved design document (`DESIGN_DOC.md`).
@@ -497,7 +497,7 @@ corroborating structural signature.
 ### #9 — Venue strategy
 | Venue | Deadline | Fit | Note |
 |---|---|---|---|
-| **DAI 2026 Research Track** | 8/3 | High — benchmark + reliability-evaluation framing | Primary near-term target; current PDF is anonymous and within the 8-page limit |
+| **DAI 2026 Research Track** | 8/3 | High — benchmark + reliability-evaluation framing | Primary near-term target; current PDF is the public author-attributed draft and remains within the 8-page limit |
 | **AAAI 2027** | 7/28 (abstract) | Medium-high — top-tier, needs broader validation | Stretch; only if larger workflow-suite validation lands |
 | **EMNLP ORACLE** (workshop) | 9/18 | High — reliability/operational-eval theme fits exactly | De-risked fallback (official venue per #11 sheet) |
 - **Strategy**: target **DAI 2026 Research Track** as primary (benchmark + reliability-evaluation framing);

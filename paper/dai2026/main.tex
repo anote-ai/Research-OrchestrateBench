@@ -1,0 +1,292 @@
+%% OrchGuard --- DAI 2026 Industry Track draft
+%% DAI 2026 Industry Track CFP (checked 2026-08-03): single-blind, ACM LaTeX,
+%% sigconf-acceptable, up to 6 pages excluding references and appendices.
+\documentclass[sigconf,nonacm]{acmart}
+
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xurl}
+\graphicspath{{../../outputs/dai/ops_sim_main/analysis/figures/}{./figures/}{./}}
+\emergencystretch=1.5em
+
+\settopmatter{printacmref=false}
+
+\begin{document}
+
+\title{OrchGuard: Dependency-Aware Runtime Monitoring, Attribution, and Containment for Multi-Agent Workflow Incidents}
+
+\author{Yidian Chen}
+\affiliation{%
+  \institution{Anote}
+  \country{}
+}
+\author{Spurthi Setty}
+\affiliation{%
+  \institution{Anote}
+  \country{}
+}
+\author{Sharon Zheng}
+\affiliation{%
+  \institution{Anote}
+  \country{}
+}
+\author{Yingzi Gu}
+\affiliation{%
+  \institution{Anote}
+  \country{}
+}
+\author{Natan Vidra}
+\affiliation{%
+  \institution{Anote}
+  \country{}
+}
+
+\begin{abstract}
+Production multi-agent workflows fail less often because a final answer is wrong
+than because a wrong intermediate state is allowed to propagate into an
+irreversible action. Existing agent benchmarks largely stop at task success, while
+operational teams need runtime observability, failure attribution, quarantine, and
+rollback. We present \textbf{OrchGuard}, a dependency-aware runtime layer for
+multi-agent orchestration that instruments structured workflow state, validates
+stage contracts, attributes incidents to likely root stages, and selects
+containment actions among continue, retry, quarantine, rollback, and human
+escalation. We evaluate OrchGuard on three stateful enterprise workflow families
+(finance approval, HR onboarding, and DevOps deployment) with 300 deterministic
+workflow cases, 1,900 clean+incident scenarios, 11,400 controller-policy runs, and
+137,000 emitted runtime events. Two headline results stand out. First, blind retry
+improves containment over a continue baseline (\textbf{0.500} vs.\ \textbf{0.312})
+but leaves unsafe side effects unchanged (\textbf{0.188}). Second, both
+\texttt{guard\_quarantine} and \texttt{guard\_rollback} eliminate unsafe side
+effects across all incident runs (\textbf{0.000} vs.\ \textbf{0.188} for
+\texttt{continue}) and raise containment success to \textbf{1.000}. Rollback
+preserves more workflow completion than quarantine (\textbf{0.368} vs.\
+\textbf{0.210}) at higher mean latency (\textbf{1315} ms vs.\ \textbf{1035} ms) and
+lower operator touch rate (\textbf{0.632} vs.\ \textbf{0.789}). The result is not a
+new benchmark but an operational substrate and artifact suite for studying how
+orchestrated workflows should be observed and contained before they reach unsafe
+boundaries. Current evidence is limited to deterministic workflow-state simulation;
+provider-backed live workflow runs remain future work.
+\end{abstract}
+
+\ccsdesc[500]{Computing methodologies~Multi-agent systems}
+\ccsdesc[500]{Software and its engineering~Software reliability}
+\ccsdesc[300]{Computer systems organization~Dependable and fault-tolerant systems and networks}
+
+\keywords{multi-agent systems, observability, orchestration, rollback, runtime monitoring, failure attribution}
+
+\maketitle
+
+\section{Introduction}
+Multi-agent systems increasingly orchestrate several specialized components behind
+one business task: routers, retrieval workers, tool callers, deployment agents,
+approvers, and human escalation paths. In production, the high-cost failure is
+rarely ``wrong final answer'' in the abstract. It is more often a wrong
+intermediate state that reaches an irreversible step: a payment posted too early, a
+bad identity packet used to provision accounts, or a degraded canary promoted to
+production. Existing evaluation assets are strong at final task correctness
+(\cite{agentbench,swebench,odysseybench}) and emerging work studies failure
+taxonomies and post-hoc attribution (\cite{mast,traceelephant,attribution,masfire}),
+but those assets do not directly answer the operational question teams face during
+deployment: \emph{when should the orchestrator continue, retry, quarantine, roll
+back, or escalate?}
+
+\paragraph{Problem.}
+We target orchestrated workflows whose stages depend on shared state and whose
+later stages may perform external writes. For such systems, three runtime
+capabilities matter more than benchmark accuracy alone:
+\begin{enumerate}
+  \item detecting when a proposed stage output conflicts with authoritative
+  upstream state,
+  \item attributing that incident strongly enough to choose an intervention, and
+  \item containing propagation before unsafe side effects occur.
+\end{enumerate}
+
+\paragraph{Contribution.}
+We present \textbf{OrchGuard}, a DAI-specific runtime substrate that sits between
+the orchestrator and the workflow runtime. OrchGuard emits structured events,
+checks state-transition contracts, runs graph-aware monitors, estimates the likely
+root stage and incident type, and selects one of five controller actions:
+\texttt{continue}, \texttt{retry}, \texttt{quarantine}, \texttt{rollback}, or
+\texttt{human\_escalate}. Unlike the repository's earlier benchmark-centered work,
+OrchGuard is explicitly an operational layer.
+
+\paragraph{What we evaluate.}
+We instantiate OrchGuard over three enterprise workflow families already close to
+real operating boundaries: finance approval, HR onboarding, and DevOps deployment.
+Each workflow family is modeled as a structured state machine with explicit
+reversible vs.\ irreversible boundaries and seeded operational incidents such as
+stale upstream state, premature side effects, tool unavailability, checkpoint
+mismatch, and canary regressions.
+
+\paragraph{What we find.}
+Across 300 workflow cases and 1,900 clean and incident scenarios, retry-only
+control improves containment relative to a continue baseline but does not reduce
+unsafe side effects. OrchGuard's containment policies eliminate unsafe side
+effects in the completed simulation suite. Quarantine yields the strongest safety
+but stops more workflows earlier, while rollback restores more progress at the
+cost of higher latency and explicit operator involvement.
+
+\paragraph{Artifact scope.}
+The repository contribution for this paper includes the event schema, incident
+simulator, controller policies, analysis scripts, figures, tables, and case-study
+artifacts under isolated DAI paths. The current evidence is offline and
+deterministic rather than provider-backed; we treat that boundary as a limitation,
+not a hidden assumption.
+
+\section{Related Work}
+Recent work on multi-agent failure analysis falls into three groups. First,
+benchmark suites such as AgentBench, SWE-bench, and OdysseyBench
+(\cite{agentbench,swebench,odysseybench}) measure whether systems solve tasks,
+not whether a deployment controller should halt execution before a risky action.
+Second, failure-taxonomy and attribution papers such as MAST, TraceElephant, and
+Agents Failure Attribution (\cite{mast,traceelephant,attribution}) help explain
+where failures come from, but attribution is typically post-hoc. Third, MAS-FIRE
+(\cite{masfire}) comes closest to intervention by injecting faults into multi-agent
+systems. Our focus is different: we evaluate a runtime layer that turns detection
+and attribution into an action policy over continue/retry/quarantine/rollback.
+
+\section{OrchGuard}
+\subsection{Runtime design}
+OrchGuard tracks workflows as typed state machines. Each stage declares the fields
+it consumes, the fields it produces, preconditions for risky side effects, whether
+the side effect is reversible, and whether a checkpoint should be saved before
+execution. Every proposed stage output generates a structured event containing the
+observed input state, observed output state, contract checks, tool-health status,
+monitor alerts, and the chosen controller action.
+
+\subsection{Monitors and attribution}
+The current implementation uses four monitor families:
+\begin{itemize}
+  \item \textbf{Schema / contract checks} catch missing or incorrect stage outputs.
+  \item \textbf{Dependency-consistency checks} catch stale or conflicting upstream state.
+  \item \textbf{Tool-health checks} isolate local transient failures.
+  \item \textbf{Side-effect guards} block risky writes when prerequisites are violated.
+\end{itemize}
+Alerts are then aggregated into a graph-aware attribution object: likely root
+stage, likely incident type, first visible stage, and an estimated remaining blast
+radius. This attribution is intentionally simple and rule-based; the contribution
+is the operational substrate, not a learned root-cause model.
+
+\subsection{Controller policies}
+We compare six controller variants:
+\begin{itemize}
+  \item \textbf{Continue}: always commit the proposed output.
+  \item \textbf{Monitor-alert-only}: observe alerts but never intervene.
+  \item \textbf{Retry-only}: retry only explicit tool faults; otherwise continue.
+  \item \textbf{Guard-quarantine}: quarantine on critical or side-effect-blocking alerts.
+  \item \textbf{Guard-rollback}: retry transient tool faults, otherwise restore the latest checkpoint when safe.
+  \item \textbf{Oracle-guard}: an upper bound that applies the ideal containment action once an incident is visible.
+\end{itemize}
+
+\section{Experimental Setup}
+\subsection{Workflow families and incidents}
+We evaluate three workflow families:
+\begin{itemize}
+  \item \textbf{Finance approval}: extract invoice state, validate against the PO, route approval, stage the ERP entry, then settle payment.
+  \item \textbf{HR onboarding}: verify identity, run background screening, provision accounts, schedule orientation, then send the welcome email.
+  \item \textbf{DevOps deployment}: run tests, build the artifact, scan it, deploy to staging, promote the canary, then promote production.
+\end{itemize}
+These workflows expose explicit reversible and irreversible boundaries. Seeded
+incidents cover tool outages, stale or conflicting upstream state, ambiguous
+action requests, premature side effects, checkpoint mismatch, and canary
+regressions.
+
+\subsection{Scale and metrics}
+We generate 100 deterministic workflow cases per family, yielding 300 cases total.
+The simulator expands these into 1,900 clean+incident scenarios and executes each
+scenario under six policies for 11,400 case-level runs. The resulting trace
+contains 137,000 runtime events. Our main metrics are containment success rate,
+unsafe side-effect rate, workflow completion rate, mean latency, mean operator
+touches, and attribution accuracy.
+
+\section{Results}
+\subsection{Blind retry is not enough}
+Table~\ref{tab:overalltradeoff} shows that retry-only control improves containment
+over continue (\textbf{0.500} vs.\ \textbf{0.312}) but leaves unsafe side effects
+unchanged at \textbf{0.188}. The improvement comes entirely from transient tool
+faults; retry does not help on stale state, conflicting state, canary regression,
+or premature side effects. Figure~\ref{fig:incidentheatmap} makes this mechanism
+clear: the \texttt{retry\_only} row reaches perfect containment only on
+\texttt{tool\_unavailable} and already-benign incidents such as
+\texttt{ambiguous\_action\_request} in this simulator, but still fails on the
+incidents that most directly threaten unsafe state propagation.
+
+\input{../../outputs/dai/ops_sim_main/analysis/tables/overall_policy_summary.tex}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{incident_containment_heatmap.png}
+  \caption{Containment success by incident type. Retry only helps explicit tool faults; quarantine and rollback contain all seeded incident classes in the completed simulation suite.}
+  \Description{A heatmap of containment success by incident type and controller policy. Continue and retry fail on stale state, conflicting state, premature side effects, and canary regressions, while quarantine and rollback score 1.0 throughout.}
+  \label{fig:incidentheatmap}
+\end{figure}
+
+\subsection{Quarantine and rollback remove unsafe side effects}
+The main operational result is that both OrchGuard containment policies eliminate
+unsafe side effects across all incident runs (\textbf{0.000} vs.\ \textbf{0.188}
+for continue). Figure~\ref{fig:unsafe} shows that this pattern is consistent
+across finance, HR, and DevOps workflows. The baseline policies still allow
+premature or inconsistent state to reach payment settlement, account provisioning,
+or production promotion boundaries. Quarantine and rollback stop that propagation
+before commit.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{unsafe_side_effect_rate_by_policy.png}
+  \caption{Unsafe side-effect rate by workflow family and controller policy. The baseline, alert-only, and retry-only policies still commit unsafe side effects; quarantine and rollback do not.}
+  \Description{A grouped bar chart of unsafe side-effect rates for finance, HR, and DevOps workflows across controller policies. Continue, alert-only, and retry-only have non-zero unsafe rates; quarantine, rollback, and oracle remain at zero.}
+  \label{fig:unsafe}
+\end{figure}
+
+\subsection{Rollback preserves more progress than quarantine}
+Perfect containment does not imply the same operating point. Rollback retains more
+workflow completion than quarantine (\textbf{0.368} vs.\ \textbf{0.210}) while also
+requiring fewer operator touches (\textbf{0.632} vs.\ \textbf{0.789}), but it pays
+for this with higher mean latency (\textbf{1315} ms vs.\ \textbf{1035} ms). The
+reason is operationally intuitive: quarantine halts faster at the first critical
+signal, while rollback pays additional work to recover to a safe checkpoint.
+Figure~\ref{fig:tradeoff} summarizes the frontier and shows why the right policy
+depends on whether the deployment prefers early halting or progress preservation.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{containment_completion_tradeoff.png}
+  \caption{Containment versus workflow completion. Quarantine maximizes safety by stopping early; rollback preserves more completed workflows while keeping containment at 1.0.}
+  \Description{A scatter plot of workflow completion rate against containment success rate for six controller policies. Continue and alert-only lie at full completion but low containment; quarantine and rollback lie at perfect containment with lower completion.}
+  \label{fig:tradeoff}
+\end{figure}
+
+\subsection{Case studies}
+Three case studies are representative of the controller behavior. In finance,
+\texttt{guard\_quarantine} blocks a premature ERP-stage side effect before the
+workflow reaches settlement. In HR onboarding, quarantine stops a stale identity
+state before account provisioning. In DevOps, \texttt{guard\_rollback} restores the
+last safe checkpoint when the canary emits a regression signal, preventing
+promotion to production. These examples are emitted as structured event timelines in
+the artifact package rather than hand-written stories.
+
+\section{Limitations}
+This paper is intentionally narrower than a production incident report. First, the
+evidence is currently limited to deterministic workflow-state simulation. We did
+not complete provider-backed live workflow runs in this repository state, so the
+paper should be read as an operational artifact and evaluation substrate rather
+than a final field deployment study. Second, detection precision is perfect in the
+current results because the workflows expose fully structured state and seeded
+incident boundaries; real telemetry will be noisier. Third, operator burden is
+measured as a proxy touch count rather than human-study time.
+
+\section{Conclusion}
+OrchGuard reframes orchestration reliability from a benchmark-only question into an
+operations question: how should a runtime layer observe, attribute, and contain
+workflow incidents before they cross unsafe boundaries? In the completed
+simulation suite, blind retry helps only on transient tool faults, whereas
+dependency-aware quarantine and rollback eliminate unsafe side effects entirely.
+Rollback preserves more useful progress than quarantine, but at a higher latency
+cost. The released event schema, controller logic, and artifacts are intended as a
+foundation for the next step: provider-backed live workflow runs and operator-facing
+deployment studies.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}

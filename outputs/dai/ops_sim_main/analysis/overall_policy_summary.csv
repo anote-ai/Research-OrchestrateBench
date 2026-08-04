@@ -1,0 +1,7 @@
+policy,n_runs,n_incident_runs,detection_precision,attribution_stage_accuracy,attribution_type_accuracy,containment_success_rate,unsafe_side_effect_rate,mean_prevented_cascade_ratio,workflow_completion_rate,mean_latency_ms,mean_operator_touches
+continue,1900,1600,1.0,0.5,0.3125,0.3125,0.1875,0.5,1.0,1792.07,0.0
+guard_quarantine,1900,1600,1.0,1.0,0.75,1.0,0.0,1.0,0.2105,1035.42,0.7895
+guard_rollback,1900,1600,1.0,1.0,0.75,1.0,0.0,1.0,0.3684,1315.28,0.6316
+monitor_alert_only,1900,1600,1.0,0.5,0.3125,0.3125,0.1875,0.5,1.0,1794.21,0.0
+oracle_guard,1900,1600,1.0,1.0,0.75,1.0,0.0,1.0,0.3158,1271.6,0.6842
+retry_only,1900,1600,1.0,0.6875,0.5,0.5,0.1875,0.6875,1.0,1821.31,0.0

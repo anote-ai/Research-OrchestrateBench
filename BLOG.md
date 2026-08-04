@@ -1,6 +1,6 @@
 # Measuring How Multi-Agent AI Pipelines Fail — Not Just Whether They Succeed
 
-*Blog post for the Anote research hub. Authors: Yidian Chen and Yingzi Gu. Based on the OrchestraBench paper (DAI 2026 submission). Non-anonymized — this is the public-facing version, safe to brand.*
+*Blog post for the Anote research hub. Authors: [Yidian Chen](https://openreview.net/profile?id=~Yidian_Chen1), [Yingzi Gu](https://openreview.net/profile?id=~Yingzi_Gu1), [Natan Vidra](https://openreview.net/profile?id=~Natan_Vidra1), [Spurthi Setty](https://openreview.net/profile?id=~Spurthi_Setty1), [Sharon Zheng](https://openreview.net/profile?id=~Sharon_Zheng1). Based on the OrchestraBench paper (DAI 2026 submission). This is the public-facing author-attributed version, safe to brand.*
 
 ---
 

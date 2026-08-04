@@ -1,0 +1,19 @@
+{
+  "cases_per_family": 8,
+  "families": [
+    "finance_approval",
+    "hr_onboarding",
+    "devops_deploy"
+  ],
+  "include_clean": true,
+  "output_dir": "outputs/dai/ops_sim",
+  "policies": [
+    "continue",
+    "retry_only",
+    "monitor_alert_only",
+    "guard_quarantine",
+    "guard_rollback",
+    "oracle_guard"
+  ],
+  "seed": 0
+}

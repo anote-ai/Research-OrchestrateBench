@@ -2,6 +2,8 @@
 
 > **When should an LLM orchestrator decompose a task, call a tool, execute code, or simply reason?**
 
+**Authors**: [Yidian Chen](https://openreview.net/profile?id=~Yidian_Chen1), [Yingzi Gu](https://openreview.net/profile?id=~Yingzi_Gu1), [Natan Vidra](https://openreview.net/profile?id=~Natan_Vidra1), [Spurthi Setty](https://openreview.net/profile?id=~Spurthi_Setty1), [Sharon Zheng](https://openreview.net/profile?id=~Sharon_Zheng1)
+
 OrchestrateBench is a research benchmark for evaluating the orchestration
 meta-decision layer of multi-agent LLM systems: routing, failure recovery, and
 cascade propagation. The repository is designed to support both mechanism-level
@@ -191,7 +193,7 @@ If you need a BibTeX entry, the repository currently recommends:
 ```bibtex
 @misc{orchestratebench2026,
   title   = {OrchestrateBench},
-  author  = {Yidian Chen and Yingzi Gu},
+  author  = {Yidian Chen and Yingzi Gu and Natan Vidra and Spurthi Setty and Sharon Zheng},
   year    = {2026},
   url     = {https://github.com/anote-ai/Research-OrchestrateBench},
   note    = {Research benchmark for LLM orchestration routing, failure recovery, and cascade propagation}

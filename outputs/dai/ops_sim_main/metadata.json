@@ -1,0 +1,20 @@
+{
+  "cases_per_family": 100,
+  "events_count": 137000,
+  "families": [
+    "finance_approval",
+    "hr_onboarding",
+    "devops_deploy"
+  ],
+  "include_clean": true,
+  "policies": [
+    "continue",
+    "retry_only",
+    "monitor_alert_only",
+    "guard_quarantine",
+    "guard_rollback",
+    "oracle_guard"
+  ],
+  "records_count": 11400,
+  "seed": 42
+}

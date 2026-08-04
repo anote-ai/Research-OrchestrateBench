@@ -1,0 +1,11 @@
+{
+  "input_dir": "/Users/guyingzi/Documents/Anote/Research-OrchestrateBench/outputs/dai/ops_sim_main",
+  "output_files": [
+    "overall_policy_summary.csv",
+    "incident_policy_summary.csv",
+    "policy_family_matrix.csv",
+    "case_studies.md",
+    "paper_summary.md"
+  ],
+  "records_count": 11400
+}

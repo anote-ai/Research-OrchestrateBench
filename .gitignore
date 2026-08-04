@@ -5,6 +5,8 @@ __pycache__/
 artifacts/
 .claude/
 *.egg-info/
+dist/
+.uv-cache/
 
 # local virtualenv
 .venv/

@@ -1,8 +1,7 @@
 # OrchestrateBench — Research Design Document
 
 **Paper #11 (T7 Orchestration)**  
-**Authors**: Yidian Chen, Yingzi Gu  
-**Supervisor**: Natan Vidra  
+**Authors**: [Yidian Chen](https://openreview.net/profile?id=~Yidian_Chen1), [Yingzi Gu](https://openreview.net/profile?id=~Yingzi_Gu1), [Natan Vidra](https://openreview.net/profile?id=~Natan_Vidra1), [Spurthi Setty](https://openreview.net/profile?id=~Spurthi_Setty1), [Sharon Zheng](https://openreview.net/profile?id=~Sharon_Zheng1)  
 **Date**: 2026-06-20  
 **Target venues**: DAI 2026 Industry Track (8/3) · EMNLP ORACLE workshop (9/18) · AAAI 2027 (7/28)
 
