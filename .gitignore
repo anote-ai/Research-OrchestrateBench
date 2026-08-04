@@ -7,6 +7,11 @@ artifacts/
 *.egg-info/
 dist/
 .uv-cache/
+output/
+tmp/
+AAAI_40859_Code_and_Data_Supplement.zip
+paper/dai2026/main.blg
+outputs/dai/ops_sim_main/events.jsonl
 
 # local virtualenv
 .venv/

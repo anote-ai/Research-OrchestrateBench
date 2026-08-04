@@ -23,6 +23,10 @@ and LaTeX tables from:
 
 - `outputs/dai/ops_sim_main/analysis/tables/`
 
+The compressed raw event trace for the main DAI run is stored at:
+
+- `outputs/dai/ops_sim_main/events.jsonl.gz`
+
 Regenerate the experiment assets before compiling if the underlying DAI runs
 change:
 
