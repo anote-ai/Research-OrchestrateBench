@@ -1,7 +1,7 @@
 # OrchestraBench: Evaluating Multi-Agent Orchestration Failure Modes, Recovery, and Decomposition Quality
 
 **Authors**: Yidian Chen, Yingzi Gu, Natan Vidra, Spurthi Setty, Sharon Zheng
-**Target venues**: DAI 2026 Research Track (8/3) · EMNLP ORACLE workshop (9/18) · AAAI 2027 (7/28)
+**Target venues**: DAI 2026 Research Track (8/3) · EMNLP ORACLE workshop (9/18)
 
 > **DRAFT v0.7 (2026-07-02, addresses issue #8).** Built from the approved design document (`DESIGN_DOC.md`).
 > **Honesty markers**: All four experiments now report *measured* results (Exp 1 routing; Exp 2 = real Claude
@@ -498,8 +498,7 @@ corroborating structural signature.
 | Venue | Deadline | Fit | Note |
 |---|---|---|---|
 | **DAI 2026 Research Track** | 8/3 | High — benchmark + reliability-evaluation framing | Primary near-term target; current PDF is anonymous and within the 8-page limit |
-| **AAAI 2027** | 7/28 (abstract) | Medium-high — top-tier, needs broader validation | Stretch; only if larger workflow-suite validation lands |
 | **EMNLP ORACLE** (workshop) | 9/18 | High — reliability/operational-eval theme fits exactly | De-risked fallback (official venue per #11 sheet) |
 - **Strategy**: target **DAI 2026 Research Track** as primary (benchmark + reliability-evaluation framing);
   **EMNLP ORACLE workshop (9/18)** as the de-risked fallback if broader validation slips past the DAI
-  window; **AAAI 2027** only if larger workflow-suite and cross-model validation land.
+  window.

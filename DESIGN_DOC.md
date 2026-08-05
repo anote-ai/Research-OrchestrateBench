@@ -3,7 +3,7 @@
 **Paper #11 (T7 Orchestration)**  
 **Authors**: Yidian Chen, Yingzi Gu, Natan Vidra, Spurthi Setty, Sharon Zheng
 **Date**: 2026-06-20  
-**Target venues**: DAI 2026 Industry Track (8/3) · EMNLP ORACLE workshop (9/18) · AAAI 2027 (7/28)
+**Target venues**: DAI 2026 Industry Track (8/3) · EMNLP ORACLE workshop (9/18)
 
 > This document supersedes the auto-generated PR #25 draft and aligns with the official #11
 > contribution: the **orchestration meta-decision layer** of agentic systems — when to decompose a
@@ -452,5 +452,4 @@ submission. Owners: Yidian Chen (Y.C.) and Yingzi Gu (Y.G.).
 | **7/27** | **Freeze** — one-week buffer before DAI | both |
 | **8/3** | **DAI 2026 Industry Track submission** | both |
 
-**Fallbacks**: EMNLP ORACLE workshop (9/18) if Exp 2/3 slip past the DAI window; AAAI 2027 (7/28
-abstract) only if the cascade-radius headline lands with strong measured results.
+**Fallback**: EMNLP ORACLE workshop (9/18) if Exp 2/3 slip past the DAI window.
